@@ -1,4 +1,4 @@
-import json, os
+import json, os, csv
 
 FILE = "expenses.json"
 
@@ -44,6 +44,17 @@ def delete(index):
     save(data)
     print(f"Deleted: {removed['desc']} - ${removed['amount']}")
 
+def export_csv(path="expenses.csv"):
+    data = load()
+    if not data:
+        print("No expenses to export.")
+        return
+    with open(path, "w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=["desc", "amount"])
+        writer.writeheader()
+        writer.writerows(data)
+    print(f"Exported {len(data)} expense(s) to {path}")
+
 if __name__ == "__main__":
     import sys
     cmd = sys.argv[1] if len(sys.argv) > 1 else "list"
@@ -54,3 +65,5 @@ if __name__ == "__main__":
         list_all()
     elif cmd == "delete":
         delete(int(sys.argv[2]))
+    elif cmd == "export":
+        export_csv()
