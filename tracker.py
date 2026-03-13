@@ -12,11 +12,11 @@ def save(data):
     with open(FILE, "w") as f:
         json.dump(data, f, indent=2)
 
-def add(desc, amount):
+def add(desc, amount, category="General"):
     data = load()
-    data.append({"desc": desc, "amount": float(amount)})
+    data.append({"desc": desc, "amount": float(amount), "category": category})
     save(data)
-    print(f"Added: {desc} - ${amount}")
+    print(f"Added: {desc} - ${amount} [{category}]")
 
 def list_all():
     data = load()
@@ -24,13 +24,22 @@ def list_all():
         print("No expenses yet.")
         return
     for i, e in enumerate(data, 1):
-        print(f"{i}. {e['desc']} - ${e['amount']}")
+        cat = e.get("category", "General")
+        print(f"{i}. {e['desc']} - ${e['amount']} [{cat}]")
     print(f"Total: ${sum(e['amount'] for e in data):.2f}")
+    print("\nBy category:")
+    totals = {}
+    for e in data:
+        cat = e.get("category", "General")
+        totals[cat] = totals.get(cat, 0) + e["amount"]
+    for cat, total in sorted(totals.items()):
+        print(f"  {cat}: ${total:.2f}")
 
 if __name__ == "__main__":
     import sys
     cmd = sys.argv[1] if len(sys.argv) > 1 else "list"
     if cmd == "add":
-        add(sys.argv[2], sys.argv[3])
+        category = sys.argv[4] if len(sys.argv) > 4 else "General"
+        add(sys.argv[2], sys.argv[3], category)
     elif cmd == "list":
         list_all()
